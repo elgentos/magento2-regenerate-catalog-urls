@@ -95,7 +95,7 @@ class RegenerateProductUrl
         $this->isVerboseMode = $verbose;
         $this->regeneratedCount = 0;
 
-        $stores = null !== $storeId
+        $stores = null !== $storeId && $storeId !== 0
             ? [$this->storeManager->getStore($storeId)]
             : $this->storeManager->getStores();
 
@@ -112,10 +112,8 @@ class RegenerateProductUrl
                 ->addFieldToFilter('status', ['eq' => Status::STATUS_ENABLED])
                 ->addFieldToFilter('visibility', ['gt' => Visibility::VISIBILITY_NOT_VISIBLE]);
 
-            if (empty($productIds)) {
-                $productIds = $collection->getAllIds();
-            }
-            $collection->addIdFilter($productIds);
+            $storeProductIds = empty($productIds) ? $collection->getAllIds() : $productIds;
+            $collection->addIdFilter($storeProductIds);
 
             $collection->addAttributeToSelect(['url_path', 'url_key']);
 
